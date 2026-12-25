@@ -47,11 +47,11 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Android SDK & NDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install NDK 27.0.12077973
-        run: sdkmanager "ndk;27.0.12077973" "platforms;android-36" "build-tools;35.0.0"
+      - name: Accept licenses & install Android SDK/NDK 27
+        run: |
+          SDK_BIN="${ANDROID_HOME:-/usr/local/lib/android/sdk}/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDK_BIN" --licenses > /dev/null || true
+          "$SDK_BIN" "platform-tools" "ndk;27.0.12077973" "platforms;android-36" "build-tools;35.0.0"
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
