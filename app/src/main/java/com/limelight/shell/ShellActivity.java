@@ -39,6 +39,7 @@ import com.limelight.binding.input.virtual_controller.keyboard.KeyBoardControlle
 import com.limelight.computers.ComputerManagerListener;
 import com.limelight.computers.ComputerManagerService;
 import com.limelight.nvstream.http.ComputerDetails;
+import com.limelight.nvstream.http.HostHttpResponseException;
 import com.limelight.nvstream.http.NvApp;
 import com.limelight.nvstream.http.NvHTTP;
 import com.limelight.nvstream.http.PairingManager;
@@ -644,20 +645,41 @@ public class ShellActivity extends AppCompatActivity {
             }
 
             case "quitApp": {
-                String uuid = params.optString("uuid", "");
+                final String uuid = params.optString("uuid", "");
                 requireBinder();
-                ComputerDetails computer = findComputer(uuid);
+                final ComputerDetails computer = findComputer(uuid);
                 if (computer == null) {
                     throw new IOException("主机不存在");
                 }
-                NvHTTP httpConn = createHttp(computer);
-                ServerHelper.doQuit(
-                        this,
-                        httpConn,
-                        "",
-                        () -> emitEvent("quitAppResult", "{\"error\":\"\"}"),
-                        () -> emitEvent("quitAppResult", "{\"error\":\"退出应用失败\"}")
-                );
+                final NvHTTP httpConn = createHttp(computer);
+                executor.execute(() -> {
+                    JSONObject ev = new JSONObject();
+                    try {
+                        boolean ok = httpConn.quitApp();
+                        if (managerBinder != null) {
+                            managerBinder.invalidateStateForComputer(uuid);
+                        }
+                        ev.put("error", ok ? "" : "主机拒绝退出请求 (cancel=0)");
+                    } catch (HostHttpResponseException e) {
+                        if (managerBinder != null && e.getErrorCode() == 599) {
+                            managerBinder.invalidateStateForComputer(uuid);
+                        }
+                        try {
+                            if (e.getErrorCode() == 599) {
+                                ev.put("error", "无法结束该会话：可能由其他设备发起，或主机仍在退出中 (599)");
+                            } else {
+                                ev.put("error", e.getMessage() != null ? e.getMessage() : "退出应用失败 (" + e.getErrorCode() + ")");
+                            }
+                        } catch (Exception ignored) {
+                        }
+                    } catch (Exception e) {
+                        try {
+                            ev.put("error", e.getMessage() != null && !e.getMessage().isEmpty() ? e.getMessage() : "退出应用失败");
+                        } catch (Exception ignored) {
+                        }
+                    }
+                    emitEvent("quitAppResult", ev.toString());
+                });
                 return Boolean.TRUE;
             }
 
