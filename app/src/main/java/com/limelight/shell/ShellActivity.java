@@ -919,8 +919,8 @@ public class ShellActivity extends AppCompatActivity {
                         float mbps = Float.parseFloat(trimmed);
                         if (mbps > 0f) {
                             int kbps = Math.round(mbps * 1000f);
-                            ed.putInt(PreferenceConfiguration.BITRATE_PREF_STRING, kbps);
-                            patch.put(PreferenceConfiguration.BITRATE_PREF_STRING, kbps);
+                            ed.putInt("seekbar_bitrate_kbps", kbps);
+                            patch.put("seekbar_bitrate_kbps", kbps);
                         }
                     } catch (NumberFormatException ignored) {
                     }
