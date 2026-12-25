@@ -1,0 +1,67 @@
+name: Build Artemis Shell (Android)
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches:
+      - 'shell/**'
+  pull_request:
+    branches:
+      - 'shell/**'
+  workflow_dispatch:
+
+concurrency:
+  group: android-shell-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository & Submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ui/package-lock.json
+
+      - name: Build Shared UI Assets
+        working-directory: ui
+        run: |
+          npm ci
+          npm run build
+          mkdir -p ../app/build/generated/ui-assets/ui
+          cp -r dist/* ../app/build/generated/ui-assets/ui/
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK & NDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install NDK 27.0.12077973
+        run: sdkmanager "ndk;27.0.12077973" "platforms;android-36" "build-tools;35.0.0"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build Debug APK (nonRoot_game)
+        run: ./gradlew assembleNonRoot_gameDebug --no-daemon
+
+      - name: Upload APK Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Artemis-Shell-Android-debug
+          path: app/build/outputs/apk/nonRoot_game/debug/*.apk
+          if-no-files-found: error

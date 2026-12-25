@@ -24,6 +24,12 @@ android {
         buildConfig = true
     }
 
+    sourceSets {
+        main {
+            assets.srcDirs += 'build/generated/ui-assets'
+        }
+    }
+
     productFlavors {
         root {
             // Android O has native mouse capture, so don't show the rooted

@@ -46,3 +46,9 @@
 # MPAndroidChart
 -keep class com.github.mikephil.charting.** { *; }
 -dontwarn com.github.mikephil.charting.**
+
+# Shared WebView Shell JS Bridge
+-keep class com.limelight.shell.** { *; }
+-keepclassmembers class com.limelight.shell.MoonlightBridge {
+    @android.webkit.JavascriptInterface <methods>;
+}
