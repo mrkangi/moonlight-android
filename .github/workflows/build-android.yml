@@ -1,7 +1,7 @@
-name: Build Artemis Shell (Android)
+name: Build Artemis Shell (Android arm64-v8a)
 
 permissions:
-  contents: read
+  contents: write
 
 on:
   push:
@@ -56,12 +56,38 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Build Debug APK (nonRoot_game)
-        run: ./gradlew assembleNonRoot_gameDebug --no-daemon
+      - name: Build arm64-v8a Debug APK (nonRoot_game)
+        run: ./gradlew assembleNonRoot_gameDebug -PtargetAbis=arm64-v8a --no-daemon
 
-      - name: Upload APK Artifacts
+      - name: Rename arm64-v8a APK
+        id: apk
+        run: |
+          SHORT_SHA=$(echo "${GITHUB_SHA}" | cut -c1-6)
+          SRC=$(find app/build/outputs/apk/nonRoot_game/debug -name "*arm64-v8a*.apk" | head -n 1)
+          DEST="Artemis-Shell-arm64-v8a-${SHORT_SHA}.apk"
+          cp "$SRC" "$DEST"
+          ls -lh "$DEST"
+          echo "file=$DEST" >> "$GITHUB_OUTPUT"
+          echo "tag=android-shell-${SHORT_SHA}" >> "$GITHUB_OUTPUT"
+          echo "sha=$SHORT_SHA" >> "$GITHUB_OUTPUT"
+
+      - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Artemis-Shell-Android-debug
-          path: app/build/outputs/apk/nonRoot_game/debug/*.apk
+          name: Artemis-Shell-arm64-v8a-${{ steps.apk.outputs.sha }}
+          path: ${{ steps.apk.outputs.file }}
           if-no-files-found: error
+
+      - name: Publish Release Asset (fast download)
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ steps.apk.outputs.tag }}" "${{ steps.apk.outputs.file }}" \
+            -R "${{ github.repository }}" \
+            --title "Artemis Shell Android arm64-v8a (${{ steps.apk.outputs.sha }})" \
+            --notes "arm64-v8a debug APK built from ${{ github.sha }}." \
+            --prerelease || \
+          gh release upload "${{ steps.apk.outputs.tag }}" "${{ steps.apk.outputs.file }}" \
+            -R "${{ github.repository }}" \
+            --clobber
