@@ -31,6 +31,27 @@ CATEGORY_MAP = {
 
 CATEGORY_ORDER = ["basic", "host", "interface", "input", "gamepad", "advanced"]
 
+GLOBAL_ONLY_KEYS = {
+    "list_languages",
+    "checkbox_small_icon_mode",
+    "checkbox_disable_warnings",
+    "checkbox_enable_post_stream_toast",
+    "import_keyboard_file",
+    "export_keyboard_file",
+    "import_special_button_file",
+    "share_performance_logs",
+    "option_view_shared_pref_logs",
+    "option_help_custom_keys",
+    "pref_debug_info",
+    "option_software_release",
+    "option_follow_update",
+    "option_reset_osc_preference",
+    "option_reset_osc",
+    "status.gamepad",
+    "action.openNativeSettings",
+    "action.resetDefaults",
+}
+
 KNOWN_ACTION_MAP = {
     "option_reset_osc_preference": {
         "buttonLabel": "重置",
@@ -189,6 +210,8 @@ def main() -> int:
             default_raw = el.attrib.get(NS_ANDROID + "defaultValue")
 
             base: dict = {"key": key, "label": label}
+            if key in GLOBAL_ONLY_KEYS:
+                base["scope"] = "global"
             if desc:
                 base["desc"] = desc
             if dep:

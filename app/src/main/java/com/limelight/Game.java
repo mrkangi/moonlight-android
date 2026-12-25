@@ -40,6 +40,7 @@ import com.limelight.nvstream.jni.MoonBridge;
 import com.limelight.preferences.GlPreferences;
 import com.limelight.preferences.PreferenceConfiguration;
 import com.limelight.profiles.ProfilesManager;
+import com.limelight.shell.HostOverridesStore;
 import com.limelight.ui.ExternalControllerView;
 import com.limelight.ui.GameGestures;
 import com.limelight.ui.StreamContainer;
@@ -350,8 +351,15 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         // We don't want a title bar
         requestWindowFeature(Window.FEATURE_NO_TITLE);
 
-        // Read the stream preferences
-        prefConfig = PreferenceConfiguration.readPreferences(this);
+        // Read the stream preferences (with per-host sparse overrides if present)
+        prefConfig = PreferenceConfiguration.readPreferences(
+                this,
+                HostOverridesStore.wrapPreferences(
+                        this,
+                        ProfilesManager.getInstance().getOverlayingSharedPreferences(this),
+                        getIntent().getStringExtra(Game.EXTRA_PC_UUID)
+                )
+        );
         tombstonePrefs = Game.this.getSharedPreferences("DecoderTombstone", 0);
 
         if (prefConfig.fullScreen) {

@@ -23,6 +23,8 @@ import com.limelight.nvstream.http.NvApp;
 import com.limelight.nvstream.http.NvHTTP;
 import com.limelight.nvstream.jni.MoonBridge;
 import com.limelight.preferences.PreferenceConfiguration;
+import com.limelight.profiles.ProfilesManager;
+import com.limelight.shell.HostOverridesStore;
 
 import org.xmlpull.v1.XmlPullParserException;
 
@@ -94,7 +96,14 @@ public class ServerHelper {
                                            ComputerManagerService.ComputerManagerBinder managerBinder,
                                            boolean withVDisplay) {
         Intent gameIntent = null;
-        PreferenceConfiguration prefConfig = PreferenceConfiguration.readPreferences(parent);
+        PreferenceConfiguration prefConfig = PreferenceConfiguration.readPreferences(
+                parent,
+                HostOverridesStore.wrapPreferences(
+                        parent,
+                        ProfilesManager.getInstance().getOverlayingSharedPreferences(parent),
+                        computer.uuid
+                )
+        );
         // Try to add secondary DisplayContext if supported and connected
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && prefConfig.enableFullExDisplay && getSecondaryDisplay(parent) != null) {
             Context displayContext = parent.createDisplayContext(getSecondaryDisplay(parent)); // use secondary display

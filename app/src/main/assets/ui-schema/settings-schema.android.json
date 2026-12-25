@@ -566,6 +566,7 @@
             {
               "key": "checkbox_disable_warnings",
               "label": "禁用错误提示",
+              "scope": "global",
               "desc": "串流中禁用连接错误提示",
               "type": "toggle",
               "value": false,
@@ -590,6 +591,7 @@
             {
               "key": "checkbox_enable_post_stream_toast",
               "label": "串流完毕显示延迟信息",
+              "scope": "global",
               "desc": "串流结束后显示延迟信息",
               "type": "toggle",
               "value": false,
@@ -598,6 +600,7 @@
             {
               "key": "checkbox_small_icon_mode",
               "label": "使用小图标",
+              "scope": "global",
               "desc": "使用小图标以在屏幕上显示更多项目",
               "type": "toggle",
               "value": false,
@@ -672,6 +675,7 @@
             {
               "key": "share_performance_logs",
               "label": "分享性能统计信息",
+              "scope": "global",
               "desc": "与朋友或社区分享你的性能统计数据",
               "dependsOn": {
                 "key": "checkbox_enable_perf_logging"
@@ -683,6 +687,7 @@
             {
               "key": "option_view_shared_pref_logs",
               "label": "性能统计表",
+              "scope": "global",
               "desc": "查看其他设备的性能数据",
               "type": "action",
               "buttonLabel": "打开链接",
@@ -1285,6 +1290,7 @@
             {
               "key": "option_reset_osc_preference",
               "label": "重置已保存的屏幕控制按钮布局",
+              "scope": "global",
               "desc": "重置所有屏幕控制按钮为默认大小和位置",
               "type": "action",
               "buttonLabel": "重置",
@@ -1375,6 +1381,7 @@
             {
               "key": "option_reset_osc",
               "label": "重置屏幕虚拟按键布局",
+              "scope": "global",
               "desc": "初始化特殊按键布局（重置默认选择的那套布局方案）",
               "dependsOn": {
                 "key": "checkbox_enable_keyboard"
@@ -1393,6 +1400,7 @@
             {
               "key": "import_keyboard_file",
               "label": "导入键盘布局",
+              "scope": "global",
               "desc": "导入键盘布局配置。会覆盖当前配置。",
               "type": "action",
               "buttonLabel": "去原生设置导入",
@@ -1401,6 +1409,7 @@
             {
               "key": "export_keyboard_file",
               "label": "导出键盘布局",
+              "scope": "global",
               "desc": "导出当前设置的键盘布局",
               "type": "action",
               "buttonLabel": "去原生设置导出",
@@ -1487,6 +1496,7 @@
             {
               "key": "list_languages",
               "label": "语言",
+              "scope": "global",
               "desc": "选择 Artemis 显示的语言",
               "type": "select",
               "value": "default",
@@ -1590,6 +1600,7 @@
             {
               "key": "import_special_button_file",
               "label": "导入自定义按键",
+              "scope": "global",
               "desc": "在返回菜单及特殊按键中可用。 注意：导入会覆盖当前配置，请注意备份。",
               "type": "action",
               "buttonLabel": "去原生设置导入",
@@ -1598,6 +1609,7 @@
             {
               "key": "option_help_custom_keys",
               "label": "自定义按键说明",
+              "scope": "global",
               "desc": "关于如何自定义特殊按键的介绍",
               "type": "action",
               "buttonLabel": "打开链接",
@@ -1606,6 +1618,7 @@
             {
               "key": "pref_debug_info",
               "label": "调试信息",
+              "scope": "global",
               "desc": "测试手柄震动及其他内容。",
               "type": "action",
               "buttonLabel": "查看",
@@ -1614,6 +1627,7 @@
             {
               "key": "option_software_release",
               "label": "软件更新",
+              "scope": "global",
               "desc": "ClassicOldSong 黑月光修改版 - 访问 GitHub Release 以获取更新",
               "type": "action",
               "buttonLabel": "打开链接",
@@ -1622,6 +1636,7 @@
             {
               "key": "option_follow_update",
               "label": "订阅更新",
+              "scope": "global",
               "desc": "使用 Obtainium 订阅 Artemis 的更新",
               "type": "action",
               "buttonLabel": "打开链接",

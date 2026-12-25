@@ -58,8 +58,10 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -82,6 +84,8 @@ public class ShellActivity extends AppCompatActivity {
     private final Map<String, ComputerDetails> hostMap = new ConcurrentHashMap<>();
     private final Map<String, List<NvApp>> cachedApps = new ConcurrentHashMap<>();
     private final Map<String, String> schemaItemTypes = new ConcurrentHashMap<>();
+    private final Map<String, Object> schemaDefaultValues = new ConcurrentHashMap<>();
+    private final Set<String> schemaGlobalOnlyKeys = Collections.newSetFromMap(new ConcurrentHashMap<>());
 
     // Analog stick repeat tracking for smooth console navigation
     private String activeStickDir = null;
@@ -494,6 +498,7 @@ public class ShellActivity extends AppCompatActivity {
                     hostMap.remove(uuid);
                     cachedApps.remove(uuid);
                 }
+                HostOverridesStore.clearHost(this, uuid);
                 return Boolean.TRUE;
             }
 
@@ -607,7 +612,12 @@ public class ShellActivity extends AppCompatActivity {
                 String uuid = params.optString("uuid", "");
                 int appId = params.optInt("appId", 0);
                 String appName = params.optString("appName", "Game");
-                boolean useVirtualDisplay = params.optBoolean("useVirtualDisplay", false);
+                SharedPreferences effStartPrefs = HostOverridesStore.wrapPreferences(
+                        this,
+                        PreferenceManager.getDefaultSharedPreferences(this),
+                        uuid
+                );
+                boolean useVirtualDisplay = effStartPrefs.getBoolean("checkbox_use_virtual_display", false);
                 requireBinder();
                 ComputerDetails computer = findComputer(uuid);
                 if (computer == null) {
@@ -659,10 +669,19 @@ public class ShellActivity extends AppCompatActivity {
                 return Boolean.TRUE;
 
             case "getSettingsSchema":
-                return buildSettingsSchema();
+                return buildSettingsSchema(params.optString("hostId", "").trim());
 
             case "setSetting":
                 return applySingleSetting(params);
+
+            case "resetSetting":
+                return resetSingleSetting(
+                        params.optString("hostId", "").trim(),
+                        params.optString("key", "").trim()
+                );
+
+            case "clearHostSettings":
+                return clearHostSettings(params.optString("hostId", "").trim());
 
             case "invokeSettingAction":
                 return invokeSettingAction(params.optString("actionId", "").trim());
@@ -802,35 +821,69 @@ public class ShellActivity extends AppCompatActivity {
     }
 
     private JSONObject buildSettingsSchema() throws Exception {
+        return buildSettingsSchema(null);
+    }
+
+    private JSONObject buildSettingsSchema(String hostId) throws Exception {
+        final boolean isHostMode = hostId != null && !hostId.isEmpty();
         JSONObject schema = loadSettingsSchemaAsset();
-        SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(this);
+        SharedPreferences globalSp = PreferenceManager.getDefaultSharedPreferences(this);
+        JSONObject overrides = isHostMode ? HostOverridesStore.getHostOverrides(this, hostId) : new JSONObject();
+        SharedPreferences effectiveSp = isHostMode
+                ? HostOverridesStore.wrapPreferences(this, globalSp, hostId)
+                : globalSp;
+
         JSONArray cats = schema.optJSONArray("categories");
         if (cats == null) {
             return schema;
         }
+        JSONArray outCats = new JSONArray();
         for (int ci = 0; ci < cats.length(); ci++) {
             JSONObject cat = cats.getJSONObject(ci);
             JSONArray groups = cat.optJSONArray("groups");
             if (groups == null) continue;
+            JSONArray outGroups = new JSONArray();
             for (int gi = 0; gi < groups.length(); gi++) {
                 JSONObject grp = groups.getJSONObject(gi);
                 JSONArray items = grp.optJSONArray("items");
                 if (items == null) continue;
+                JSONArray outItems = new JSONArray();
                 for (int ii = 0; ii < items.length(); ii++) {
                     JSONObject item = items.getJSONObject(ii);
                     String key = item.optString("key", "");
                     String type = item.optString("type", "");
                     if (key.isEmpty()) continue;
+                    boolean isGlobalOnly = "global".equals(item.optString("scope", ""));
+                    if (isGlobalOnly) {
+                        schemaGlobalOnlyKeys.add(key);
+                    }
                     if ("toggle".equals(type) || "slider".equals(type)
                             || "select".equals(type) || "text".equals(type)) {
                         schemaItemTypes.put(key, type);
-                        Object val = readTypedPref(sp, key, type, item);
-                        if (val != null) {
-                            item.put("value", val);
+                        Object defVal = item.has("defaultValue") ? item.opt("defaultValue") : item.opt("value");
+                        if (defVal != null) {
+                            schemaDefaultValues.put(key, defVal);
                         }
-                        if ("select".equals(type) && val != null
+                    }
+                    if (isHostMode && (isGlobalOnly || "status".equals(type) || "action".equals(type))) {
+                        continue;
+                    }
+                    if ("toggle".equals(type) || "slider".equals(type)
+                            || "select".equals(type) || "text".equals(type)) {
+                        Object globalVal = readTypedPref(globalSp, key, type, item);
+                        Object effectiveVal = isHostMode ? readTypedPref(effectiveSp, key, type, item) : globalVal;
+                        if (effectiveVal != null) {
+                            item.put("value", effectiveVal);
+                        }
+                        if (isHostMode) {
+                            if (globalVal != null) {
+                                item.put("defaultValue", globalVal);
+                            }
+                            item.put("overridden", overrides.has(key));
+                        }
+                        if ("select".equals(type) && effectiveVal != null
                                 && ("list_resolution".equals(key) || "list_fps".equals(key))) {
-                            String sv = String.valueOf(val);
+                            String sv = String.valueOf(effectiveVal);
                             JSONArray opts = item.optJSONArray("options");
                             if (opts != null && !sv.isEmpty()) {
                                 boolean found = false;
@@ -849,9 +902,19 @@ public class ShellActivity extends AppCompatActivity {
                             }
                         }
                     }
+                    outItems.put(item);
+                }
+                if (outItems.length() > 0) {
+                    grp.put("items", outItems);
+                    outGroups.put(grp);
                 }
             }
+            if (outGroups.length() > 0) {
+                cat.put("groups", outGroups);
+                outCats.put(cat);
+            }
         }
+        schema.put("categories", outCats);
         return schema;
     }
 
@@ -879,8 +942,21 @@ public class ShellActivity extends AppCompatActivity {
         return patch;
     }
 
+    private Object readGlobalScalar(SharedPreferences sp, String key, String type) {
+        JSONObject tmp = new JSONObject();
+        try {
+            Object defVal = schemaDefaultValues.get(key);
+            if (defVal != null) {
+                tmp.put("defaultValue", defVal);
+            }
+        } catch (Exception ignored) {
+        }
+        return readTypedPref(sp, key, type, tmp);
+    }
+
     private JSONObject applySingleSetting(JSONObject params) throws Exception {
         String key = params.optString("key", "").trim();
+        String hostId = params.optString("hostId", "").trim();
         if (key.isEmpty()) {
             JSONObject err = new JSONObject();
             err.put("ok", false);
@@ -897,11 +973,52 @@ public class ShellActivity extends AppCompatActivity {
         }
 
         SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(this);
-        SharedPreferences.Editor ed = sp.edit();
         JSONObject res = new JSONObject();
         res.put("ok", true);
         JSONObject patch = new JSONObject();
 
+        if (!hostId.isEmpty()) {
+            if (schemaGlobalOnlyKeys.contains(key)) {
+                res.put("ok", false);
+                res.put("error", "Setting is global-only: " + key);
+                return res;
+            }
+            Object newVal;
+            if ("toggle".equals(type)) {
+                newVal = params.optBoolean("value", false);
+            } else if ("slider".equals(type)) {
+                newVal = params.optInt("value", 0);
+            } else {
+                newVal = params.optString("value", "");
+            }
+            Object globalVal = readGlobalScalar(sp, key, type);
+            boolean sameAsGlobal = newVal.equals(globalVal);
+            if (sameAsGlobal) {
+                HostOverridesStore.removeOverride(this, hostId, key);
+            } else {
+                HostOverridesStore.setOverride(this, hostId, key, newVal);
+            }
+            if ("edit_diy_bitrate".equals(key)) {
+                String trimmed = String.valueOf(newVal).trim();
+                if (!trimmed.isEmpty()) {
+                    try {
+                        float mbps = Float.parseFloat(trimmed);
+                        if (mbps > 0f) {
+                            int kbps = Math.round(mbps * 1000f);
+                            HostOverridesStore.setOverride(this, hostId, "seekbar_bitrate_kbps", kbps);
+                            patch.put("seekbar_bitrate_kbps", kbps);
+                        }
+                    } catch (NumberFormatException ignored) {
+                    }
+                }
+            }
+            res.put("overridden", !sameAsGlobal);
+            patch.put(key, newVal);
+            res.put("patch", patch);
+            return res;
+        }
+
+        SharedPreferences.Editor ed = sp.edit();
         if ("toggle".equals(type)) {
             boolean val = params.optBoolean("value", false);
             ed.putBoolean(key, val);
@@ -936,6 +1053,44 @@ public class ShellActivity extends AppCompatActivity {
         if (patch.length() > 0) {
             res.put("patch", patch);
         }
+        return res;
+    }
+
+    private JSONObject resetSingleSetting(String hostId, String key) throws Exception {
+        JSONObject res = new JSONObject();
+        if (hostId.isEmpty() || key.isEmpty()) {
+            res.put("ok", false);
+            res.put("error", "hostId and key are required");
+            return res;
+        }
+        ensureSchemaIndexLoaded();
+        HostOverridesStore.removeOverride(this, hostId, key);
+        res.put("ok", true);
+        res.put("overridden", false);
+        String type = schemaItemTypes.get(key);
+        if (type != null) {
+            SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(this);
+            Object globalVal = readGlobalScalar(sp, key, type);
+            if (globalVal != null) {
+                JSONObject patch = new JSONObject();
+                patch.put(key, globalVal);
+                res.put("patch", patch);
+            }
+        }
+        res.put("toast", "已恢复全局默认");
+        return res;
+    }
+
+    private JSONObject clearHostSettings(String hostId) throws Exception {
+        JSONObject res = new JSONObject();
+        if (hostId.isEmpty()) {
+            res.put("ok", false);
+            res.put("error", "hostId is required");
+            return res;
+        }
+        HostOverridesStore.clearHost(this, hostId);
+        res.put("ok", true);
+        res.put("toast", "已恢复全部全局设置");
         return res;
     }
 
