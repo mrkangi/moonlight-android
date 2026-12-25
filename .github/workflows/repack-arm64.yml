@@ -1,0 +1,36 @@
+name: Repack Android arm64 APK to Release
+
+permissions:
+  contents: write
+  actions: read
+
+on:
+  push:
+    branches:
+      - 'shell/repack-arm64'
+
+jobs:
+  repack:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download artifact inside GitHub datacenter
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p out
+          gh run download 51720480638 -R mrkangi/moonlight-android -n Artemis-Shell-Android-debug -D out
+          ls -lh out
+          APK=$(find out -name "*arm64-v8a*.apk" | head -n 1)
+          echo "Selected: $APK"
+          cp "$APK" ./Artemis-Shell-arm64-v8a-0ec371.apk
+          ls -lh ./Artemis-Shell-arm64-v8a-0ec371.apk
+
+      - name: Publish Release Asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create android-shell-0ec371 ./Artemis-Shell-arm64-v8a-0ec371.apk \
+            -R mrkangi/moonlight-android \
+            --title "Artemis Shell Android (0ec371)" \
+            --notes "Debug arm64-v8a APK repacked from run 51720480638 for fast download." \
+            --prerelease
