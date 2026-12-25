@@ -7,6 +7,7 @@ import android.content.ServiceConnection;
 import android.content.SharedPreferences;
 import android.content.pm.ActivityInfo;
 import android.graphics.Color;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -23,13 +24,18 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.FileProvider;
 import androidx.preference.PreferenceManager;
 
+import com.limelight.DebugInfoActivity;
 import com.limelight.LimeLog;
 import com.limelight.R;
 import com.limelight.binding.PlatformBinding;
+import com.limelight.binding.input.virtual_controller.VirtualControllerConfigurationLoader;
+import com.limelight.binding.input.virtual_controller.keyboard.KeyBoardControllerConfigurationLoader;
 import com.limelight.computers.ComputerManagerListener;
 import com.limelight.computers.ComputerManagerService;
 import com.limelight.nvstream.http.ComputerDetails;
@@ -39,15 +45,19 @@ import com.limelight.nvstream.http.PairingManager;
 import com.limelight.nvstream.wol.WakeOnLanSender;
 import com.limelight.preferences.PreferenceConfiguration;
 import com.limelight.preferences.StreamSettings;
+import com.limelight.utils.PerformanceDataTracker;
 import com.limelight.utils.ServerHelper;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.StringReader;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -58,6 +68,7 @@ public class ShellActivity extends AppCompatActivity {
     private static final String ASSET_ORIGIN = "https://appassets.androidplatform.net";
     private static final String UI_ENTRY_URL = ASSET_ORIGIN + "/ui/index.html";
     private static final String UI_PATH_PREFIX = "/ui/";
+    private static final String SETTINGS_SCHEMA_ASSET = "ui-schema/settings-schema.android.json";
 
     private WebView webView;
     private ComputerManagerService.ComputerManagerBinder managerBinder;
@@ -70,6 +81,7 @@ public class ShellActivity extends AppCompatActivity {
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private final Map<String, ComputerDetails> hostMap = new ConcurrentHashMap<>();
     private final Map<String, List<NvApp>> cachedApps = new ConcurrentHashMap<>();
+    private final Map<String, String> schemaItemTypes = new ConcurrentHashMap<>();
 
     // Analog stick repeat tracking for smooth console navigation
     private String activeStickDir = null;
@@ -193,6 +205,14 @@ public class ShellActivity extends AppCompatActivity {
         if (pageReady) {
             emitEvent("streamFinished", "{}");
             emitEvent("hostsSnapshot", serializeAllHosts().toString());
+            executor.execute(() -> {
+                try {
+                    JSONObject ev = new JSONObject();
+                    ev.put("patch", buildCurrentSchemaPatch());
+                    emitEvent("settingsChanged", ev.toString());
+                } catch (Exception ignored) {
+                }
+            });
         }
     }
 
@@ -638,6 +658,15 @@ public class ShellActivity extends AppCompatActivity {
                 applyPrefs(params);
                 return Boolean.TRUE;
 
+            case "getSettingsSchema":
+                return buildSettingsSchema();
+
+            case "setSetting":
+                return applySingleSetting(params);
+
+            case "invokeSettingAction":
+                return invokeSettingAction(params.optString("actionId", "").trim());
+
             case "openNativeSettings":
                 mainHandler.post(() -> startActivity(new Intent(ShellActivity.this, StreamSettings.class)));
                 return Boolean.TRUE;
@@ -720,6 +749,291 @@ public class ShellActivity extends AppCompatActivity {
             else ed.putString("list_audio_config", "2");
         }
         ed.apply();
+    }
+
+    private JSONObject loadSettingsSchemaAsset() throws Exception {
+        try (InputStream is = getAssets().open(SETTINGS_SCHEMA_ASSET)) {
+            String json = new String(readAllBytes(is), StandardCharsets.UTF_8);
+            return new JSONObject(json);
+        }
+    }
+
+    private void ensureSchemaIndexLoaded() {
+        if (!schemaItemTypes.isEmpty()) {
+            return;
+        }
+        try {
+            buildSettingsSchema();
+        } catch (Exception ignored) {
+        }
+    }
+
+    private Object readTypedPref(SharedPreferences sp, String key, String type, JSONObject item) {
+        if (!sp.contains(key)) {
+            return item.has("defaultValue") ? item.opt("defaultValue") : item.opt("value");
+        }
+        try {
+            if ("toggle".equals(type)) {
+                return sp.getBoolean(key, item.optBoolean("defaultValue", false));
+            }
+            if ("slider".equals(type)) {
+                return sp.getInt(key, item.optInt("defaultValue", 0));
+            }
+            if ("select".equals(type) || "text".equals(type)) {
+                return sp.getString(key, item.optString("defaultValue", ""));
+            }
+        } catch (ClassCastException e) {
+            Object raw = sp.getAll().get(key);
+            if (raw != null) {
+                if ("toggle".equals(type)) {
+                    return raw instanceof Boolean ? raw : Boolean.parseBoolean(String.valueOf(raw));
+                }
+                if ("slider".equals(type)) {
+                    try {
+                        return Integer.parseInt(String.valueOf(raw));
+                    } catch (NumberFormatException ignored) {
+                        return item.optInt("defaultValue", 0);
+                    }
+                }
+                return String.valueOf(raw);
+            }
+        }
+        return item.opt("defaultValue");
+    }
+
+    private JSONObject buildSettingsSchema() throws Exception {
+        JSONObject schema = loadSettingsSchemaAsset();
+        SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(this);
+        JSONArray cats = schema.optJSONArray("categories");
+        if (cats == null) {
+            return schema;
+        }
+        for (int ci = 0; ci < cats.length(); ci++) {
+            JSONObject cat = cats.getJSONObject(ci);
+            JSONArray groups = cat.optJSONArray("groups");
+            if (groups == null) continue;
+            for (int gi = 0; gi < groups.length(); gi++) {
+                JSONObject grp = groups.getJSONObject(gi);
+                JSONArray items = grp.optJSONArray("items");
+                if (items == null) continue;
+                for (int ii = 0; ii < items.length(); ii++) {
+                    JSONObject item = items.getJSONObject(ii);
+                    String key = item.optString("key", "");
+                    String type = item.optString("type", "");
+                    if (key.isEmpty()) continue;
+                    if ("toggle".equals(type) || "slider".equals(type)
+                            || "select".equals(type) || "text".equals(type)) {
+                        schemaItemTypes.put(key, type);
+                        Object val = readTypedPref(sp, key, type, item);
+                        if (val != null) {
+                            item.put("value", val);
+                        }
+                        if ("select".equals(type) && val != null
+                                && ("list_resolution".equals(key) || "list_fps".equals(key))) {
+                            String sv = String.valueOf(val);
+                            JSONArray opts = item.optJSONArray("options");
+                            if (opts != null && !sv.isEmpty()) {
+                                boolean found = false;
+                                for (int oi = 0; oi < opts.length(); oi++) {
+                                    if (sv.equals(opts.getJSONObject(oi).optString("value"))) {
+                                        found = true;
+                                        break;
+                                    }
+                                }
+                                if (!found) {
+                                    JSONObject customOpt = new JSONObject();
+                                    customOpt.put("value", sv);
+                                    customOpt.put("label", sv + " (自定义)");
+                                    opts.put(customOpt);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return schema;
+    }
+
+    private JSONObject buildCurrentSchemaPatch() throws Exception {
+        JSONObject schema = buildSettingsSchema();
+        JSONObject patch = new JSONObject();
+        JSONArray cats = schema.optJSONArray("categories");
+        if (cats == null) return patch;
+        for (int ci = 0; ci < cats.length(); ci++) {
+            JSONArray groups = cats.getJSONObject(ci).optJSONArray("groups");
+            if (groups == null) continue;
+            for (int gi = 0; gi < groups.length(); gi++) {
+                JSONArray items = groups.getJSONObject(gi).optJSONArray("items");
+                if (items == null) continue;
+                for (int ii = 0; ii < items.length(); ii++) {
+                    JSONObject item = items.getJSONObject(ii);
+                    String type = item.optString("type", "");
+                    if ("toggle".equals(type) || "slider".equals(type)
+                            || "select".equals(type) || "text".equals(type)) {
+                        patch.put(item.optString("key"), item.opt("value"));
+                    }
+                }
+            }
+        }
+        return patch;
+    }
+
+    private JSONObject applySingleSetting(JSONObject params) throws Exception {
+        String key = params.optString("key", "").trim();
+        if (key.isEmpty()) {
+            JSONObject err = new JSONObject();
+            err.put("ok", false);
+            err.put("error", "Missing setting key");
+            return err;
+        }
+        ensureSchemaIndexLoaded();
+        String type = schemaItemTypes.get(key);
+        if (type == null) {
+            JSONObject err = new JSONObject();
+            err.put("ok", false);
+            err.put("error", "Unknown setting key: " + key);
+            return err;
+        }
+
+        SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(this);
+        SharedPreferences.Editor ed = sp.edit();
+        JSONObject res = new JSONObject();
+        res.put("ok", true);
+        JSONObject patch = new JSONObject();
+
+        if ("toggle".equals(type)) {
+            boolean val = params.optBoolean("value", false);
+            ed.putBoolean(key, val);
+            if ("checkbox_enable_perf_logging".equals(key) && !val) {
+                new PerformanceDataTracker().clearLogs(this);
+            }
+        } else if ("slider".equals(type)) {
+            ed.putInt(key, params.optInt("value", 0));
+        } else if ("select".equals(type) || "text".equals(type)) {
+            String strVal = params.optString("value", "");
+            if ("edit_diy_bitrate".equals(key)) {
+                String trimmed = strVal.trim();
+                if (!trimmed.isEmpty()) {
+                    try {
+                        float mbps = Float.parseFloat(trimmed);
+                        if (mbps > 0f) {
+                            int kbps = Math.round(mbps * 1000f);
+                            ed.putInt(PreferenceConfiguration.BITRATE_PREF_STRING, kbps);
+                            patch.put(PreferenceConfiguration.BITRATE_PREF_STRING, kbps);
+                        }
+                    } catch (NumberFormatException ignored) {
+                    }
+                }
+            }
+            ed.putString(key, strVal);
+            if ("list_languages".equals(key)) {
+                res.put("restartRequired", true);
+            }
+        }
+
+        ed.apply();
+        if (patch.length() > 0) {
+            res.put("patch", patch);
+        }
+        return res;
+    }
+
+    private JSONObject invokeSettingAction(String actionId) throws Exception {
+        JSONObject res = new JSONObject();
+        res.put("ok", true);
+
+        if ("openNativeSettings".equals(actionId)) {
+            mainHandler.post(() -> startActivity(new Intent(ShellActivity.this, StreamSettings.class)));
+            return res;
+        }
+        if ("openDebugInfo".equals(actionId)) {
+            mainHandler.post(() -> startActivity(new Intent(ShellActivity.this, DebugInfoActivity.class)));
+            return res;
+        }
+        if ("resetOsc".equals(actionId)) {
+            getSharedPreferences(VirtualControllerConfigurationLoader.OSC_PREFERENCE, MODE_PRIVATE)
+                    .edit().clear().apply();
+            res.put("toast", getString(R.string.toast_reset_osc_success));
+            return res;
+        }
+        if ("resetKeyboardLayout".equals(actionId)) {
+            String name = PreferenceManager.getDefaultSharedPreferences(this).getString(
+                    KeyBoardControllerConfigurationLoader.OSC_PREFERENCE,
+                    KeyBoardControllerConfigurationLoader.OSC_PREFERENCE_VALUE
+            );
+            getSharedPreferences(name, MODE_PRIVATE).edit().clear().apply();
+            res.put("toast", getString(R.string.toast_reset_osc_success));
+            return res;
+        }
+        if ("resetDefaults".equals(actionId)) {
+            ensureSchemaIndexLoaded();
+            SharedPreferences.Editor ed = PreferenceManager.getDefaultSharedPreferences(this).edit();
+            for (String k : schemaItemTypes.keySet()) {
+                ed.remove(k);
+            }
+            ed.commit();
+            PreferenceManager.setDefaultValues(this, R.xml.preferences, true);
+            res.put("toast", "已恢复全部默认设置");
+            return res;
+        }
+        if ("sharePerformanceLogs".equals(actionId)) {
+            mainHandler.post(() -> {
+                PerformanceDataTracker tracker = new PerformanceDataTracker();
+                String logs = tracker.getLog(ShellActivity.this);
+                if (logs == null || logs.trim().isEmpty()) {
+                    Toast.makeText(ShellActivity.this, getString(R.string.toast_no_logs), Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                try {
+                    File logFile = new File(getCacheDir(), "artemistics_logs.txt");
+                    try (FileOutputStream fos = new FileOutputStream(logFile)) {
+                        fos.write(logs.getBytes(StandardCharsets.UTF_8));
+                    }
+                    Uri uri = FileProvider.getUriForFile(
+                            ShellActivity.this,
+                            getPackageName() + ".fileprovider",
+                            logFile
+                    );
+                    Intent emailIntent = new Intent(Intent.ACTION_SEND);
+                    emailIntent.setType("text/plain");
+                    emailIntent.putExtra(Intent.EXTRA_EMAIL, new String[]{getString(R.string.email_recipient)});
+                    emailIntent.putExtra(Intent.EXTRA_SUBJECT, getString(R.string.email_subject));
+                    emailIntent.putExtra(Intent.EXTRA_TEXT, getString(R.string.email_prefix_message));
+                    emailIntent.putExtra(Intent.EXTRA_STREAM, uri);
+                    emailIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    startActivity(Intent.createChooser(emailIntent, getString(R.string.email_chooser_title)));
+                } catch (Exception ex) {
+                    Toast.makeText(ShellActivity.this, getString(R.string.toast_no_email_clients), Toast.LENGTH_SHORT).show();
+                }
+            });
+            return res;
+        }
+        if ("openObtainium".equals(actionId)) {
+            String url = getString(R.string.obtainium_app_url);
+            mainHandler.post(() -> openExternalUrl(url));
+            return res;
+        }
+        if (actionId.startsWith("openUrl:")) {
+            String url = actionId.substring("openUrl:".length()).trim();
+            mainHandler.post(() -> openExternalUrl(url));
+            return res;
+        }
+
+        res.put("ok", false);
+        res.put("error", "Unknown action: " + actionId);
+        return res;
+    }
+
+    private void openExternalUrl(String url) {
+        if (url == null || url.isEmpty()) return;
+        try {
+            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(intent);
+        } catch (Exception ex) {
+            Toast.makeText(this, "无法打开链接", Toast.LENGTH_SHORT).show();
+        }
     }
 
     private void requireBinder() throws IOException {

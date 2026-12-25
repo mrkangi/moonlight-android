@@ -1,0 +1,1664 @@
+{
+  "schemaVersion": 1,
+  "platform": "android",
+  "categories": [
+    {
+      "id": "basic",
+      "label": "基础",
+      "icon": "monitor",
+      "groups": [
+        {
+          "id": "category_video_settings",
+          "label": "视频设置",
+          "items": [
+            {
+              "key": "list_resolution",
+              "label": "视频分辨率",
+              "desc": "高分辨率提升图像清晰度。低分辨率提升在低端设备和较慢网络中的串流体验。",
+              "type": "select",
+              "value": "1280x720",
+              "defaultValue": "1280x720",
+              "presentation": "auto",
+              "options": [
+                {
+                  "value": "640x360",
+                  "label": "360p"
+                },
+                {
+                  "value": "854x480",
+                  "label": "480p"
+                },
+                {
+                  "value": "1280x720",
+                  "label": "720p"
+                },
+                {
+                  "value": "1920x1080",
+                  "label": "1080p"
+                },
+                {
+                  "value": "2560x1440",
+                  "label": "1440p"
+                },
+                {
+                  "value": "3840x2160",
+                  "label": "4K"
+                }
+              ]
+            },
+            {
+              "key": "list_fps",
+              "label": "视频帧数",
+              "desc": "高帧数提升视频流流畅度。低帧数提升在低端设备中的串流体验。",
+              "type": "select",
+              "value": "60",
+              "defaultValue": "60",
+              "presentation": "auto",
+              "options": [
+                {
+                  "value": "30",
+                  "label": "30 FPS"
+                },
+                {
+                  "value": "60",
+                  "label": "60 FPS"
+                },
+                {
+                  "value": "90",
+                  "label": "90 FPS"
+                },
+                {
+                  "value": "120",
+                  "label": "120 FPS"
+                }
+              ]
+            },
+            {
+              "key": "seekbar_bitrate_kbps",
+              "label": "视频码率",
+              "desc": "高码率提升图像质量，低码率提升在较慢网络中的串流体验。",
+              "type": "slider",
+              "value": 20000,
+              "defaultValue": 20000,
+              "min": 500,
+              "max": 300000,
+              "step": 500,
+              "scale": 0.001,
+              "unit": "Mbps"
+            },
+            {
+              "key": "seekbar_metered_bitrate_kbps",
+              "label": "按流量计费网络视频码率",
+              "desc": "高码率消耗更多流量，低码率改善在按流量计费网络中的流畅度。 设0则自动使用上方码率设置的¼。",
+              "type": "slider",
+              "value": 0,
+              "defaultValue": 0,
+              "min": 0,
+              "max": 300000,
+              "step": 500,
+              "scale": 0.001,
+              "unit": "Mbps"
+            },
+            {
+              "key": "frame_pacing",
+              "label": "视频帧速调节",
+              "desc": "指定如何平衡视频延迟和流畅度",
+              "type": "select",
+              "value": "latency",
+              "defaultValue": "latency",
+              "presentation": "auto",
+              "options": [
+                {
+                  "value": "warp2",
+                  "label": "前进2（实验性）"
+                },
+                {
+                  "value": "warp",
+                  "label": "曲率推进（实验性）"
+                },
+                {
+                  "value": "latency",
+                  "label": "优先最低延迟"
+                },
+                {
+                  "value": "balanced",
+                  "label": "平衡"
+                },
+                {
+                  "value": "cap-fps",
+                  "label": "有FPS限制的平衡"
+                },
+                {
+                  "value": "smoothness",
+                  "label": "优先视频流畅度（可能会显著增大延迟）"
+                }
+              ]
+            },
+            {
+              "key": "pref_low_latency_frame_balance",
+              "label": "低延迟队列（实验性）",
+              "desc": "通过丢弃缓冲帧以最小化延迟。",
+              "type": "toggle",
+              "value": false,
+              "defaultValue": false
+            },
+            {
+              "key": "checkbox_ultra_low_latency",
+              "label": "超低延迟（实验性）",
+              "desc": "仅对高通8Gen2/8(s)Gen3/8Elite有效。",
+              "type": "toggle",
+              "value": false,
+              "defaultValue": false
+            },
+            {
+              "key": "checkbox_forceTightThresholds",
+              "label": "紧凑 VSync（实验性）",
+              "desc": "更紧凑的 VSync 阈值以降低延迟；可能增加丢帧。",
+              "type": "toggle",
+              "value": false,
+              "defaultValue": false
+            },
+            {
+              "key": "checkbox_use_virtual_display",
+              "label": "使用虚拟显示器",
+              "desc": "默认使用虚拟显示器。 虚拟显示器可以自动匹配设备端的分辨率与刷新率设置，提供无缝的串流体验。 需要使用 Apollo 作为服务端串流软件。",
+              "type": "toggle",
+              "value": false,
+              "defaultValue": false
+            },
+            {
+              "key": "checkbox_auto_orientation",
+              "label": "自动屏幕方向",
+              "desc": "串流画面将以启动时的设备旋转方向呈现。",
+              "type": "toggle",
+              "value": false,
+              "defaultValue": false
+            },
+            {
+              "key": "checkbox_auto_invert_video_resolution",
+              "label": "自动反转分辨率",
+              "desc": "在竖屏时自动反转视频流的宽/高。 例如: 1920x1080 会变成 1080x1920。",
+              "dependsOn": {
+                "key": "checkbox_auto_orientation"
+              },
+              "type": "toggle",
+              "value": true,
+              "defaultValue": true
+            },
+            {
+              "key": "checkbox_enable_view_top_center",
+              "label": "画面顶部居中显示",
+              "desc": "非原生分辨率时，画面将与顶部对齐而非居中显示。",
+              "type": "toggle",
+              "value": false,
+              "defaultValue": false
+            },
+            {
+              "key": "seekbar_resolution_scale_factor",
+              "label": "分辨率缩放比例",
+              "desc": "服务端虚拟屏分辨率将会乘以此比例。串流视频分辨率不受影响。 例如: 120% 将会使 2000x1000 变成 2400x1200。 更高的缩放比例在某些游戏中可以改善画质。 需要 Apollo 才能生效。",
+              "type": "slider",
+              "value": 100,
+              "defaultValue": 100,
+              "min": 20,
+              "max": 200,
+              "step": 1,
+              "unit": "%"
+            },
+            {
+              "key": "list_video_scale_mode",
+              "label": "视频缩放模式",
+              "desc": "选择适应/填充/拉伸",
+              "type": "select",
+              "value": "fit",
+              "defaultValue": "fit",
+              "presentation": "auto",
+              "options": [
+                {
+                  "value": "fit",
+                  "label": "适应"
+                },
+                {
+                  "value": "fill",
+                  "label": "填充"
+                },
+                {
+                  "value": "stretch",
+                  "label": "拉伸"
+                }
+              ]
+            },
+            {
+              "key": "edit_diy_w_h",
+              "label": "自定义分辨率",
+              "desc": "添加一个自定义分辨率,x号分割,比较奇怪的分辨率可能无法生效。\n             例如：1920x1080\n             非原生分辨率如果是刘海屏可能不会默认填充刘海区域，\n             如果画面比例一样，可手动设置拉伸画面来充满全屏",
+              "type": "text",
+              "value": "1920x1080",
+              "defaultValue": "1920x1080",
+              "inputMode": "text"
+            },
+            {
+              "key": "edit_diy_bitrate",
+              "label": "自定义码率",
+              "desc": "手动输入码率，可以超过滑动条选项的上限。",
+              "type": "text",
+              "value": "20",
+              "defaultValue": "20",
+              "inputMode": "number"
+            },
+            {
+              "key": "custom_refresh_rate",
+              "label": "自定义刷新率",
+              "desc": "手动输入刷新率。仅支持Apollo。",
+              "type": "text",
+              "value": "59.94",
+              "defaultValue": "59.94",
+              "inputMode": "number"
+            },
+            {
+              "key": "checkbox_enforce_display_mode",
+              "label": "强制设置显示模式",
+              "desc": "强制使用最佳显示模式。 在某些系统(如ColorOS等)上必须启用才能正确设置刷新率/分辨率。 请勿在ChromeCast 4K上启用此选项，可能会导致bug。",
+              "type": "toggle",
+              "value": false,
+              "defaultValue": false
+            },
+            {
+              "key": "render_mode_list",
+              "label": "渲染模式",
+              "desc": "2D（默认） 或 SBS 3D。3D 会将画面宽度加倍并使用 AI 自动 2D 转 3D。",
+              "type": "select",
+              "value": "0",
+              "defaultValue": "0",
+              "presentation": "auto",
+              "options": [
+                {
+                  "value": "0",
+                  "label": "2D"
+                },
+                {
+                  "value": "1",
+                  "label": "AI SBS 3D"
+                },
+                {
+                  "value": "2",
+                  "label": "AI SBS 3D 电影模式（同步）"
+                }
+              ]
+            },
+            {
+              "key": "parallax_depth",
+              "label": "3D 效果强度",
+              "desc": "参考值 50。数值越高效果越强，但可能更累眼且不自然；数值越低更护眼，体验更柔和。",
+              "type": "slider",
+              "value": 50,
+              "defaultValue": 50,
+              "min": 1,
+              "max": 100,
+              "step": 1,
+              "unit": "%"
+            },
+            {
+              "key": "convergence_ratio",
+              "label": "3D 会聚",
+              "desc": "参考值：50 - 平衡 / 0：屏幕前 / 100：屏幕后",
+              "type": "slider",
+              "value": 50,
+              "defaultValue": 50,
+              "min": 0,
+              "max": 100,
+              "step": 1,
+              "unit": "%"
+            },
+            {
+              "key": "balance_shift",
+              "label": "3D 视觉平衡",
+              "desc": "参考值：50 - 双眼各分担 50% 的深度效果；0：左眼（100% 凸出）- 右眼（100% 不变）；100：左眼不变 - 右眼凸出。将数值设为 0 或 100 可获得更清晰的成像，因为中总有一侧像素保持未偏移。",
+              "type": "slider",
+              "value": 50,
+              "defaultValue": 50,
+              "min": 0,
+              "max": 100,
+              "step": 1,
+              "unit": "%"
+            },
+            {
+              "key": "checkbox_enable_hdr",
+              "label": "启用 HDR (实验性)",
+              "desc": "当游戏和显卡支持时以HDR模式串流。 HDR需要显卡支持 HEVC Main 10 编码。",
+              "type": "toggle",
+              "value": false,
+              "defaultValue": false
+            },
+            {
+              "key": "checkbox_enable_fullexdisplay",
+              "label": "完全外接显示器模式（Beta）",
+              "desc": "允许全沉浸式副屏模式，自动匹配刷新率和分辨率。此模式下手动设置无效。",
+              "type": "toggle",
+              "value": false,
+              "defaultValue": false
+            }
+          ]
+        },
+        {
+          "id": "group-basic-1",
+          "label": "音频设置",
+          "items": [
+            {
+              "key": "list_audio_config",
+              "label": "环绕声设置",
+              "desc": "为家庭影院系统启用5.1或7.1环绕声",
+              "type": "select",
+              "value": "2",
+              "defaultValue": "2",
+              "presentation": "auto",
+              "options": [
+                {
+                  "value": "2",
+                  "label": "立体声"
+                },
+                {
+                  "value": "51",
+                  "label": "5.1环绕声"
+                },
+                {
+                  "value": "71",
+                  "label": "7.1环绕声"
+                }
+              ]
+            },
+            {
+              "key": "checkbox_enable_audiofx",
+              "label": "启用对系统均衡器的支持",
+              "desc": "串流时允许音效工作，可能会导致音频延迟增加",
+              "type": "toggle",
+              "value": false,
+              "defaultValue": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "host",
+      "label": "主机",
+      "icon": "server",
+      "groups": [
+        {
+          "id": "group-host-0",
+          "label": "主机设置",
+          "items": [
+            {
+              "key": "checkbox_enable_sops",
+              "label": "优化游戏设置",
+              "desc": "允许GFE为最佳串流效果自动更改游戏设置",
+              "type": "toggle",
+              "value": true,
+              "defaultValue": true
+            },
+            {
+              "key": "checkbox_host_audio",
+              "label": "在电脑上播放声音",
+              "desc": "在电脑和本设备同时输出声音",
+              "type": "toggle",
+              "value": false,
+              "defaultValue": false
+            }
+          ]
+        },
+        {
+          "id": "group-host-1",
+          "label": "通用设置",
+          "items": [
+            {
+              "key": "checkbox_smart_clipboard_sync",
+              "label": "智能剪贴板同步（实验性）",
+              "desc": "在开始/恢复串流时自动同步本地剪贴板至服务端，在客户端失去焦点时自动同步服务端剪贴板至本地（需要Apollo）",
+              "type": "toggle",
+              "value": false,
+              "defaultValue": false
+            },
+            {
+              "key": "checkbox_smart_clipboard_sync_toast",
+              "label": "剪贴板同步通知",
+              "desc": "以 Toast 形式展示剪贴板同步结果",
+              "type": "toggle",
+              "value": true,
+              "defaultValue": true
+            },
+            {
+              "key": "checkbox_hide_clipboard_content",
+              "label": "隐藏剪贴板内容",
+              "desc": "将远端剪贴板标记为敏感信息",
+              "type": "toggle",
+              "value": true,
+              "defaultValue": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "interface",
+      "label": "界面",
+      "icon": "sparkles",
+      "groups": [
+        {
+          "id": "category_ui_settings",
+          "label": "界面设置",
+          "items": [
+            {
+              "key": "checkbox_resume_without_confirm",
+              "label": "快速恢复",
+              "desc": "在点击恢复按钮时不弹出菜单，直接恢复串流。",
+              "type": "toggle",
+              "value": false,
+              "defaultValue": false
+            },
+            {
+              "key": "checkbox_enable_quit_dialog",
+              "label": "返回菜单",
+              "desc": "启用返回菜单",
+              "type": "toggle",
+              "value": true,
+              "defaultValue": true
+            },
+            {
+              "key": "checkbox_enable_floating_button",
+              "label": "悬浮按钮",
+              "desc": "启用悬浮按钮",
+              "dependsOn": {
+                "key": "checkbox_enable_quit_dialog"
+              },
+              "type": "toggle",
+              "value": false,
+              "defaultValue": false
+            },
+            {
+              "key": "checkbox_full_screen",
+              "label": "启用全屏",
+              "desc": "使用沉浸模式隐藏系统状态栏",
+              "type": "toggle",
+              "value": true,
+              "defaultValue": true
+            },
+            {
+              "key": "seekbar_keyboard_axi_opacity",
+              "label": "虚拟全键盘透明度",
+              "desc": "令屏幕按钮变得更透明/更不透明",
+              "type": "slider",
+              "value": 90,
+              "defaultValue": 90,
+              "min": 0,
+              "max": 100,
+              "step": 1,
+              "unit": "%"
+            },
+            {
+              "key": "onscreen_keyboard_autofit",
+              "label": "虚拟全键盘禁用自适应",
+              "desc": "不自动调整键盘大小和位置，允许自定义大小",
+              "type": "toggle",
+              "value": false,
+              "defaultValue": false
+            },
+            {
+              "key": "seekbar_onscreen_keyboard_height",
+              "label": "虚拟全键盘高度",
+              "desc": "调整虚拟全键盘的高度",
+              "dependsOn": {
+                "key": "onscreen_keyboard_autofit"
+              },
+              "type": "slider",
+              "value": 200,
+              "defaultValue": 200,
+              "min": 150,
+              "max": 400,
+              "step": 10,
+              "unit": "dp"
+            },
+            {
+              "key": "seekbar_onscreen_keyboard_width",
+              "label": "虚拟全键盘宽度",
+              "desc": "调整虚拟全键盘的宽度",
+              "dependsOn": {
+                "key": "onscreen_keyboard_autofit"
+              },
+              "type": "slider",
+              "value": 1000,
+              "defaultValue": 1000,
+              "min": 150,
+              "max": 1000,
+              "step": 10,
+              "unit": "dp"
+            },
+            {
+              "key": "list_onscreen_keyboard_align_mode",
+              "label": "虚拟全键盘对齐方式",
+              "desc": "虚拟全键盘如何与视口对齐",
+              "type": "select",
+              "value": "center",
+              "defaultValue": "center",
+              "presentation": "auto",
+              "options": [
+                {
+                  "value": "left",
+                  "label": "左对齐"
+                },
+                {
+                  "value": "center",
+                  "label": "居中"
+                },
+                {
+                  "value": "right",
+                  "label": "右对齐"
+                }
+              ]
+            },
+            {
+              "key": "checkbox_enable_sticky_modifier_key_virtual_keyboard",
+              "label": "粘滞修饰键",
+              "desc": "在虚拟全键盘以及自定义键盘上使用粘滞修饰键。",
+              "type": "toggle",
+              "value": true,
+              "defaultValue": true
+            },
+            {
+              "key": "checkbox_disable_warnings",
+              "label": "禁用错误提示",
+              "desc": "串流中禁用连接错误提示",
+              "type": "toggle",
+              "value": false,
+              "defaultValue": false
+            },
+            {
+              "key": "checkbox_show_overlay_zoom_toggle_button",
+              "label": "显示缩放悬浮按钮",
+              "desc": "在屏幕上显示一个悬浮按钮以切换拖拽/缩放模式",
+              "type": "toggle",
+              "value": false,
+              "defaultValue": false
+            },
+            {
+              "key": "checkbox_remember_zoom_pan",
+              "label": "记住缩放及位置",
+              "desc": "在不同会话间记住缩放及位置",
+              "type": "toggle",
+              "value": false,
+              "defaultValue": false
+            },
+            {
+              "key": "checkbox_enable_post_stream_toast",
+              "label": "串流完毕显示延迟信息",
+              "desc": "串流结束后显示延迟信息",
+              "type": "toggle",
+              "value": false,
+              "defaultValue": false
+            },
+            {
+              "key": "checkbox_small_icon_mode",
+              "label": "使用小图标",
+              "desc": "使用小图标以在屏幕上显示更多项目",
+              "type": "toggle",
+              "value": false,
+              "defaultValue": false
+            },
+            {
+              "key": "checkbox_enable_pip",
+              "label": "启用画中画观察模式",
+              "desc": "允许多任务时观看串流画面（但不操作）",
+              "type": "toggle",
+              "value": false,
+              "defaultValue": false
+            }
+          ]
+        },
+        {
+          "id": "category_perf_monitor_settings",
+          "label": "性能监视器",
+          "items": [
+            {
+              "key": "checkbox_enable_perf_overlay",
+              "label": "启用性能信息",
+              "desc": "在串流中显示实时性能信息",
+              "type": "toggle",
+              "value": false,
+              "defaultValue": false
+            },
+            {
+              "key": "checkbox_enable_perf_overlay_lite",
+              "label": "开启Lite精简模式",
+              "desc": "展示简化版性能信息：网速/延迟/解码/丢包率/FPS",
+              "dependsOn": {
+                "key": "checkbox_enable_perf_overlay"
+              },
+              "type": "toggle",
+              "value": false,
+              "defaultValue": false
+            },
+            {
+              "key": "checkbox_enable_perf_overlay_lite_dialog",
+              "label": "Lite精简模式点击弹出快捷选项",
+              "desc": "代替返回键逻辑，弹出游戏快捷菜单。",
+              "dependsOn": {
+                "key": "checkbox_enable_perf_overlay_lite"
+              },
+              "type": "toggle",
+              "value": false,
+              "defaultValue": false
+            },
+            {
+              "key": "checkbox_enable_perf_overlay_bottom",
+              "label": "移动性能信息至底部",
+              "desc": "当串流分辨率非本地原生且启用了画面顶部居中显示时有用。",
+              "dependsOn": {
+                "key": "checkbox_enable_perf_overlay"
+              },
+              "type": "toggle",
+              "value": false,
+              "defaultValue": false
+            },
+            {
+              "key": "checkbox_enable_perf_logging",
+              "label": "启用性能数据统计",
+              "desc": "存储性能记录（仅本地）",
+              "dependsOn": {
+                "key": "checkbox_enable_perf_overlay"
+              },
+              "type": "toggle",
+              "value": false,
+              "defaultValue": false
+            },
+            {
+              "key": "share_performance_logs",
+              "label": "分享性能统计信息",
+              "desc": "与朋友或社区分享你的性能统计数据",
+              "dependsOn": {
+                "key": "checkbox_enable_perf_logging"
+              },
+              "type": "action",
+              "buttonLabel": "分享日志",
+              "actionId": "sharePerformanceLogs"
+            },
+            {
+              "key": "option_view_shared_pref_logs",
+              "label": "性能统计表",
+              "desc": "查看其他设备的性能数据",
+              "type": "action",
+              "buttonLabel": "打开链接",
+              "actionId": "openUrl:https://github.com/ClassicOldSong/moonlight-android/wiki/Performance-Statistics-Collection"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "input",
+      "label": "输入",
+      "icon": "keyboard",
+      "groups": [
+        {
+          "id": "category_input_settings",
+          "label": "输入设置",
+          "items": [
+            {
+              "key": "mouse_mode_list",
+              "label": "触摸屏鼠标模拟方式",
+              "desc": "选择多点触控/单点触控/触摸板/禁用。 禁用时手写笔仍可使用。 在使用外接屏幕时强制为触摸板(自然)模式。",
+              "type": "select",
+              "value": "0",
+              "defaultValue": "0",
+              "presentation": "auto",
+              "options": [
+                {
+                  "value": "0",
+                  "label": "多点触控"
+                },
+                {
+                  "value": "1",
+                  "label": "单点触控"
+                },
+                {
+                  "value": "2",
+                  "label": "触摸板(自然/双击拖拽)"
+                },
+                {
+                  "value": "3",
+                  "label": "触摸板(游戏/长按拖拽)"
+                },
+                {
+                  "value": "4",
+                  "label": "禁用触摸"
+                },
+                {
+                  "value": "5",
+                  "label": "单点触控(左右键互换)"
+                }
+              ]
+            },
+            {
+              "key": "checkbox_remember_mouse_mode",
+              "label": "记住鼠标模式",
+              "desc": "记住在串流中选择的鼠标模式。禁用时，串流中改变的鼠标模式将是临时的。",
+              "dependsOn": {
+                "key": "checkbox_mouse_emulation"
+              },
+              "type": "toggle",
+              "value": false,
+              "defaultValue": false
+            },
+            {
+              "key": "checkbox_mouse_local_cursor",
+              "label": "使用本地鼠标光标",
+              "desc": "默认外接物理鼠标的光标会被捕获，此选项可显示安卓系统光标",
+              "type": "toggle",
+              "value": false,
+              "defaultValue": false
+            },
+            {
+              "key": "checkbox_multi_touch_gestures",
+              "label": "多点触控手势",
+              "desc": "开启后，可在多点触控时使用三指唤出键盘、四指唤出全键盘、五指唤出快捷菜单。",
+              "type": "toggle",
+              "value": false,
+              "defaultValue": false
+            },
+            {
+              "key": "checkbox_mouse_nav_buttons",
+              "label": "启用前进后退鼠标键",
+              "desc": "在一些支持不佳的设备上启用此项可能会使其右键失效",
+              "type": "toggle",
+              "value": false,
+              "defaultValue": false
+            },
+            {
+              "key": "checkbox_absolute_mouse_mode",
+              "label": "适合远程桌面的鼠标模式",
+              "desc": "这可以使得鼠标加速在远程桌面使用中表现得更自然，但它与许多游戏不兼容。",
+              "type": "toggle",
+              "value": false,
+              "defaultValue": false
+            },
+            {
+              "key": "seekbar_trackpad_sensitivity_x",
+              "label": "触摸板 X 轴灵敏度",
+              "desc": "触摸板 X 轴灵敏度，负值则反向移动",
+              "type": "slider",
+              "value": 100,
+              "defaultValue": 100,
+              "min": -200,
+              "max": 200,
+              "step": 10,
+              "unit": "%"
+            },
+            {
+              "key": "seekbar_trackpad_sensitivity_y",
+              "label": "触摸板 Y 轴灵敏度",
+              "desc": "触摸板 Y 轴灵敏度，负值则反向移动",
+              "type": "slider",
+              "value": 100,
+              "defaultValue": 100,
+              "min": -200,
+              "max": 200,
+              "step": 10,
+              "unit": "%"
+            },
+            {
+              "key": "checkbox_trackpad_drag_drop_vibration",
+              "label": "触摸板拖拽时震动设备",
+              "desc": "在三星设备上启用触摸板拖拽震动反馈。",
+              "type": "toggle",
+              "value": false,
+              "defaultValue": false
+            },
+            {
+              "key": "seekbar_trackpad_drag_drop_threshold",
+              "label": "触摸板按压拖拽动作触发时间阈值",
+              "desc": "调整三星设备上按压触发触摸板拖拽操作的时间阈值。",
+              "type": "slider",
+              "value": 250,
+              "defaultValue": 250,
+              "min": 0,
+              "max": 2000,
+              "step": 1,
+              "unit": "ms"
+            },
+            {
+              "key": "checkbox_trackpad_swap_axis",
+              "label": "交换触摸板XY坐标",
+              "desc": "在某些设备上，触摸板输入坐标可能会与当前视图方向不符。开启此选项可能会有用。",
+              "type": "toggle",
+              "value": false,
+              "defaultValue": false
+            },
+            {
+              "key": "checkbox_force_qwerty",
+              "label": "强制使用 QWERTY 布局",
+              "desc": "强制使用 QWERTY 键盘布局。GFE必须使用。 如果你希望使用其他键盘布局的话，请关闭此选项。",
+              "type": "toggle",
+              "value": true,
+              "defaultValue": true
+            },
+            {
+              "key": "checkbox_back_as_meta",
+              "label": "使用返回键作为 Meta",
+              "desc": "在按下物理返回键时发送 Meta(Win) 键",
+              "type": "toggle",
+              "value": false,
+              "defaultValue": false
+            },
+            {
+              "key": "checkbox_right_alt_as_meta",
+              "label": "Right Alt as Command (Mac)",
+              "desc": "Remap Right Alt to the Command key for Mac streaming. Any Right Alt+key combo becomes Command+key. Left Alt is unaffected.",
+              "type": "toggle",
+              "value": false,
+              "defaultValue": false
+            },
+            {
+              "key": "checkbox_back_as_guide",
+              "label": "使用返回键作为导航键",
+              "desc": "按下手柄上的返回键时发送导航(PS/HOME)键",
+              "type": "toggle",
+              "value": false,
+              "defaultValue": false
+            },
+            {
+              "key": "checkbox_ignore_synth_events",
+              "label": "忽略合成事件",
+              "desc": "忽略 Android 系统发送的合成事件。可能可以解决某些设备上的鼠标点击触发其他非预期按键的问题。 启用此选项会导致系统软键盘不工作。",
+              "type": "toggle",
+              "value": false,
+              "defaultValue": false
+            },
+            {
+              "key": "checkbox_enable_commit_text",
+              "label": "启用 Commit-Text 输入（滑动/语音）",
+              "desc": "转发来自屏幕键盘的多字符文本（输入法词组、滑动输入、词语预测、语音输入）。可能会影响依赖逐键输入的游戏。",
+              "type": "toggle",
+              "value": false,
+              "defaultValue": false
+            }
+          ]
+        },
+        {
+          "id": "category_virtual_trackpad_settings",
+          "label": "虚拟触摸板设置",
+          "items": [
+            {
+              "key": "checkbox_enable_touch_sensitivity",
+              "label": "触控屏幕灵敏度",
+              "desc": "开启后，可手动调整触控灵敏度。",
+              "type": "toggle",
+              "value": false,
+              "defaultValue": false
+            },
+            {
+              "key": "checkbox_enable_global_touch_sensitivity",
+              "label": "触控屏幕灵敏度全局生效",
+              "desc": "默认不勾选，只有右半边屏幕生效(适合玩原神)，勾选则全屏幕范围内生效。",
+              "dependsOn": {
+                "key": "checkbox_enable_touch_sensitivity"
+              },
+              "type": "toggle",
+              "value": false,
+              "defaultValue": false
+            },
+            {
+              "key": "checkbox_enable_touch_sensitivity_rotation_auto",
+              "label": "触控坐标超过边界，自动回屏幕中心点",
+              "desc": "正常灵敏度太高，滑动很小的距离就会超出边界，导致划不动，可勾选此选项。",
+              "dependsOn": {
+                "key": "checkbox_enable_touch_sensitivity"
+              },
+              "type": "toggle",
+              "value": true,
+              "defaultValue": true
+            },
+            {
+              "key": "seekbar_touch_sensitivity_opacity_x",
+              "label": "屏幕灵敏度调整X轴",
+              "desc": "多点触控模式，玩游戏时，可能某些游戏灵敏度调节不能满足需求，可使用此选项修改视野的灵敏度。",
+              "dependsOn": {
+                "key": "checkbox_enable_touch_sensitivity"
+              },
+              "type": "slider",
+              "value": 100,
+              "defaultValue": 100,
+              "min": 10,
+              "max": 300,
+              "step": 10,
+              "unit": "%"
+            },
+            {
+              "key": "seekbar_touch_sensitivity_opacity_y",
+              "label": "屏幕灵敏度调整Y轴",
+              "desc": "多点触控模式，玩游戏时，可能某些游戏灵敏度调节不能满足需求，可使用此选项修改视野的灵敏度。",
+              "dependsOn": {
+                "key": "checkbox_enable_touch_sensitivity"
+              },
+              "type": "slider",
+              "value": 100,
+              "defaultValue": 100,
+              "min": 10,
+              "max": 300,
+              "step": 10,
+              "unit": "%"
+            },
+            {
+              "key": "seekbar_touchpad_sensitivity_opacity",
+              "label": "触控板灵敏度X轴",
+              "desc": "适用于鼠标触控板模式及虚拟特殊按键触控板控件； 两者共用一个灵敏度数值，但是灵敏度表现可能不一样。 有人两个一起用吗？",
+              "type": "slider",
+              "value": 100,
+              "defaultValue": 100,
+              "min": 10,
+              "max": 300,
+              "step": 10,
+              "unit": "%"
+            },
+            {
+              "key": "seekbar_touchpad_sensitivity_y_opacity",
+              "label": "触控板灵敏度Y轴",
+              "desc": "适用于鼠标触控板模式及虚拟特殊按键触控板控件； 两者共用一个灵敏度数值，但是灵敏度表现可能不一样。 有人两个一起用吗？",
+              "type": "slider",
+              "value": 100,
+              "defaultValue": 100,
+              "min": 10,
+              "max": 300,
+              "step": 10,
+              "unit": "%"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gamepad",
+      "label": "手柄",
+      "icon": "gamepad",
+      "groups": [
+        {
+          "id": "gamepad-status",
+          "label": "状态",
+          "items": [
+            {
+              "key": "status.gamepad",
+              "type": "status",
+              "label": "当前手柄状态",
+              "tone": "muted",
+              "valueText": "由系统原生按键接管"
+            }
+          ]
+        },
+        {
+          "id": "category_gamepad_settings",
+          "label": "手柄设置",
+          "items": [
+            {
+              "key": "seekbar_deadzone",
+              "label": "调整摇杆死区",
+              "desc": "正值为普通死区，负值为死区补偿。 注意：使用死区补偿时请确保你的手柄本身可以设置死区，否则很难完全回中。",
+              "type": "slider",
+              "value": 5,
+              "defaultValue": 5,
+              "min": -20,
+              "max": 20,
+              "step": 1,
+              "unit": "%"
+            },
+            {
+              "key": "checkbox_multi_controller",
+              "label": "自动检测手柄",
+              "desc": "禁用此项所有手柄将视为一个手柄",
+              "type": "toggle",
+              "value": true,
+              "defaultValue": true
+            },
+            {
+              "key": "checkbox_usb_driver",
+              "label": "Xbox 360/One/Nintendo Pro 手柄驱动",
+              "desc": "为缺少原生Xbox/Nintendo Pro手柄支持的设备启用内置USB驱动",
+              "type": "toggle",
+              "value": true,
+              "defaultValue": true
+            },
+            {
+              "key": "checkbox_usb_bind_all",
+              "label": "覆盖安卓手柄支持",
+              "desc": "强制 Artemis 的USB驱动接管所有受支持的Xbox/Nintendo Pro手柄",
+              "dependsOn": {
+                "key": "checkbox_usb_driver"
+              },
+              "type": "toggle",
+              "value": false,
+              "defaultValue": false
+            },
+            {
+              "key": "checkbox_mouse_emulation",
+              "label": "通过手柄模拟鼠标",
+              "desc": "长按开始键将手柄切换为鼠标模式",
+              "type": "toggle",
+              "value": true,
+              "defaultValue": true
+            },
+            {
+              "key": "analog_scrolling",
+              "label": "使用摇杆控制鼠标移动",
+              "desc": "在鼠标模式下选择用哪个摇杆控制鼠标移动",
+              "dependsOn": {
+                "key": "checkbox_mouse_emulation"
+              },
+              "type": "select",
+              "value": "right",
+              "defaultValue": "right",
+              "presentation": "auto",
+              "options": [
+                {
+                  "value": "none",
+                  "label": "默认 (两个摇杆都控制鼠标)"
+                },
+                {
+                  "value": "right",
+                  "label": "右摇杆"
+                },
+                {
+                  "value": "left",
+                  "label": "左摇杆"
+                }
+              ]
+            },
+            {
+              "key": "checkbox_flip_face_buttons",
+              "label": "反转技能键",
+              "desc": "为手柄和虚拟手柄调转A/B和X/Y技能键",
+              "type": "toggle",
+              "value": false,
+              "defaultValue": false
+            },
+            {
+              "key": "checkbox_gamepad_touchpad_as_mouse",
+              "label": "始终使用触摸板控制鼠标",
+              "desc": "强制使用手柄触摸板来控制主机鼠标，即使在使用触摸板模拟游戏板时也是如此。",
+              "type": "toggle",
+              "value": false,
+              "defaultValue": false
+            },
+            {
+              "key": "checkbox_gamepad_motion_sensors",
+              "label": "允许使用手柄的运动传感器",
+              "desc": "使支持的主机能够在模拟具有运动传感器的游戏手柄时请求运动传感器数据。如果在游戏中未使用运动传感器，禁用可能会略微降低电源和网络使用量。",
+              "type": "toggle",
+              "value": true,
+              "defaultValue": true
+            },
+            {
+              "key": "checkbox_gamepad_motion_fallback",
+              "label": "模拟游戏手柄运动传感器支持",
+              "desc": "如果你连接的游戏手柄或 Android 版本不支持游戏手柄传感器，请使用设备的内置运动传感器。\n 注意：启用此选项可能会导致您的游戏手柄在主机上被识别为 PlayStation 4控制器。",
+              "type": "toggle",
+              "value": false,
+              "defaultValue": false
+            },
+            {
+              "key": "checkbox_force_device_motion",
+              "label": "强制使用设备的运动传感器",
+              "desc": "强制使用设备内置的运动传感器，即使手柄报告支持运动传感器。",
+              "dependsOn": {
+                "key": "checkbox_gamepad_motion_fallback"
+              },
+              "type": "toggle",
+              "value": false,
+              "defaultValue": false
+            },
+            {
+              "key": "checkbox_enable_joyconfix",
+              "label": "兼容Switch JoyCon手柄",
+              "desc": "如果你的JoyCon无法使用或识别按键有问题，可以尝试开启此功能。适配Android 10及以上",
+              "type": "toggle",
+              "value": false,
+              "defaultValue": false
+            },
+            {
+              "key": "checkbox_gamepad_enable_battery_report",
+              "label": "启用手柄电池状态报告",
+              "desc": "在可用时汇报手柄电池状态。 如果在使用触摸屏/触摸板/手写笔/鼠标时偶尔有卡顿现象发生，关闭此选项可能会有用。",
+              "type": "toggle",
+              "value": true,
+              "defaultValue": true
+            },
+            {
+              "key": "checkbox_enable_rumble",
+              "label": "启用手柄震动",
+              "desc": "为支持的手柄启用震动反馈。",
+              "type": "toggle",
+              "value": true,
+              "defaultValue": true
+            },
+            {
+              "key": "checkbox_vibrate_fallback",
+              "label": "用设备震动模拟游戏震动效果",
+              "desc": "如果你的手柄不支持震动，则震动设备以模拟游戏震动效果",
+              "dependsOn": {
+                "key": "checkbox_enable_rumble"
+              },
+              "type": "toggle",
+              "value": false,
+              "defaultValue": false
+            },
+            {
+              "key": "checkbox_enable_device_rumble",
+              "label": "强制使用设备本身的震动马达",
+              "desc": "你如果对连接的手柄本身震动效果不满意，可以开启此选项。 对强制使用 Artemis 自带USB驱动无效。",
+              "dependsOn": {
+                "key": "checkbox_vibrate_fallback"
+              },
+              "type": "toggle",
+              "value": false,
+              "defaultValue": false
+            },
+            {
+              "key": "seekbar_vibrate_fallback_strength",
+              "label": "调整模拟震动强度",
+              "desc": "增强或减弱设备的震动强度",
+              "dependsOn": {
+                "key": "checkbox_vibrate_fallback"
+              },
+              "type": "slider",
+              "value": 100,
+              "defaultValue": 100,
+              "min": 0,
+              "max": 200,
+              "step": 1,
+              "unit": "％"
+            }
+          ]
+        },
+        {
+          "id": "category_onscreen_controls",
+          "label": "屏幕控制按钮设置",
+          "items": [
+            {
+              "key": "checkbox_show_onscreen_controls",
+              "label": "显示屏幕控制按钮",
+              "desc": "在触摸屏上显示一层虚拟手柄",
+              "type": "toggle",
+              "value": false,
+              "defaultValue": false
+            },
+            {
+              "key": "checkbox_hide_osc_when_has_gamepad",
+              "label": "连接手柄时关闭虚拟手柄",
+              "desc": "当物理手柄存在时，默认不显示虚拟手柄",
+              "dependsOn": {
+                "key": "checkbox_show_onscreen_controls"
+              },
+              "type": "toggle",
+              "value": true,
+              "defaultValue": true
+            },
+            {
+              "key": "checkbox_onscreen_style_official",
+              "label": "官方虚拟手柄皮肤",
+              "desc": "如果你还是喜欢官方旧版虚拟手柄按键风格可以勾选此选项。 按键形状可以为方形，如果你勾选了底部虚拟按键【普通按钮为方形按钮】",
+              "dependsOn": {
+                "key": "checkbox_show_onscreen_controls"
+              },
+              "type": "toggle",
+              "value": false,
+              "defaultValue": false
+            },
+            {
+              "key": "checkbox_vibrate_osc",
+              "label": "启用震动",
+              "desc": "使用屏幕控制按钮时震动设备以模拟游戏震动效果",
+              "dependsOn": {
+                "key": "checkbox_show_onscreen_controls"
+              },
+              "type": "toggle",
+              "value": true,
+              "defaultValue": true
+            },
+            {
+              "key": "checkbox_only_show_L3R3",
+              "label": "只显示L3和R3",
+              "desc": "隐藏除L3和R3外的所有虚拟按钮",
+              "dependsOn": {
+                "key": "checkbox_show_onscreen_controls"
+              },
+              "type": "toggle",
+              "value": false,
+              "defaultValue": false
+            },
+            {
+              "key": "checkbox_show_guide_button",
+              "label": "显示导航键",
+              "desc": "在屏幕上显示导航键",
+              "dependsOn": {
+                "key": "checkbox_show_onscreen_controls"
+              },
+              "type": "toggle",
+              "value": true,
+              "defaultValue": true
+            },
+            {
+              "key": "seekbar_osc_opacity",
+              "label": "透明度",
+              "desc": "令屏幕按钮变得更透明/更不透明",
+              "dependsOn": {
+                "key": "checkbox_show_onscreen_controls"
+              },
+              "type": "slider",
+              "value": 90,
+              "defaultValue": 90,
+              "min": 0,
+              "max": 100,
+              "step": 1,
+              "unit": "%"
+            },
+            {
+              "key": "checkbox_enable_analog_stick_new",
+              "label": "自由摇杆",
+              "desc": "虚拟手柄 左右摇杆中心点位置不固定，可自由调整在一定区域内移动。",
+              "dependsOn": {
+                "key": "checkbox_show_onscreen_controls"
+              },
+              "type": "toggle",
+              "value": false,
+              "defaultValue": false
+            },
+            {
+              "key": "seekbar_osc_free_analog_stick_opacity",
+              "label": "自由摇杆背景透明度",
+              "desc": "默认只有摇杆移动的时候，有背景显示，如何不喜欢可调节透明度效果。",
+              "dependsOn": {
+                "key": "checkbox_enable_analog_stick_new"
+              },
+              "type": "slider",
+              "value": 20,
+              "defaultValue": 20,
+              "min": 0,
+              "max": 100,
+              "step": 1,
+              "unit": "%"
+            },
+            {
+              "key": "option_reset_osc_preference",
+              "label": "重置已保存的屏幕控制按钮布局",
+              "desc": "重置所有屏幕控制按钮为默认大小和位置",
+              "type": "action",
+              "buttonLabel": "重置",
+              "actionId": "resetOsc",
+              "danger": true,
+              "confirm": {
+                "title": "重置屏幕控制按钮布局？",
+                "message": "将清除所有自定义的虚拟手柄按键位置与大小。",
+                "confirmLabel": "重置",
+                "danger": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "category_special_key_layout",
+          "label": "特殊按键布局",
+          "items": [
+            {
+              "key": "checkbox_enable_keyboard",
+              "label": "屏幕显示虚拟按键",
+              "desc": "在触摸屏上显示一层虚拟特殊按键。 按键透明度与上方选项中虚拟手柄共用。",
+              "type": "toggle",
+              "value": false,
+              "defaultValue": false
+            },
+            {
+              "key": "checkbox_enable_clear_default_special_button",
+              "label": "禁用默认的特殊按键指令",
+              "desc": "如果你感觉返回菜单内置的指令对你没什么用的话，可以禁用，只使用自己导入的。",
+              "type": "toggle",
+              "value": false,
+              "defaultValue": false
+            },
+            {
+              "key": "checkbox_vibrate_keyboard",
+              "label": "启用震动",
+              "desc": "点按屏幕按键时，会触发手机马达震动，此选项也可用于虚拟手柄按钮。",
+              "type": "toggle",
+              "value": false,
+              "defaultValue": false
+            },
+            {
+              "key": "keyboard_axi_list",
+              "label": "默认布局方案",
+              "desc": "每套布局方案初始默认一样（根据keyboards.json文件生成），可自行进行删减调整",
+              "dependsOn": {
+                "key": "checkbox_enable_keyboard"
+              },
+              "type": "select",
+              "value": "OSC_Keyboard",
+              "defaultValue": "OSC_Keyboard",
+              "presentation": "auto",
+              "options": [
+                {
+                  "value": "OSC_Keyboard",
+                  "label": "预设 1"
+                },
+                {
+                  "value": "OSC_Keyboard_2",
+                  "label": "预设 2"
+                },
+                {
+                  "value": "OSC_Keyboard_3",
+                  "label": "预设 3"
+                },
+                {
+                  "value": "OSC_Keyboard_4",
+                  "label": "预设 4"
+                },
+                {
+                  "value": "OSC_Keyboard_5",
+                  "label": "预设 5"
+                }
+              ]
+            },
+            {
+              "key": "checkbox_enable_keyboard_square",
+              "label": "普通按钮为方形按钮",
+              "desc": "虚拟按钮形状为方形按钮，默认为圆形。",
+              "dependsOn": {
+                "key": "checkbox_enable_keyboard"
+              },
+              "type": "toggle",
+              "value": false,
+              "defaultValue": false
+            },
+            {
+              "key": "option_reset_osc",
+              "label": "重置屏幕虚拟按键布局",
+              "desc": "初始化特殊按键布局（重置默认选择的那套布局方案）",
+              "dependsOn": {
+                "key": "checkbox_enable_keyboard"
+              },
+              "type": "action",
+              "buttonLabel": "重置",
+              "actionId": "resetKeyboardLayout",
+              "danger": true,
+              "confirm": {
+                "title": "重置特殊按键布局？",
+                "message": "将清除当前布局方案下的全部自定义按键。",
+                "confirmLabel": "重置",
+                "danger": true
+              }
+            },
+            {
+              "key": "import_keyboard_file",
+              "label": "导入键盘布局",
+              "desc": "导入键盘布局配置。会覆盖当前配置。",
+              "type": "action",
+              "buttonLabel": "去原生设置导入",
+              "actionId": "openNativeSettings"
+            },
+            {
+              "key": "export_keyboard_file",
+              "label": "导出键盘布局",
+              "desc": "导出当前设置的键盘布局",
+              "type": "action",
+              "buttonLabel": "去原生设置导出",
+              "actionId": "openNativeSettings"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "advanced",
+      "label": "高级",
+      "icon": "sliders",
+      "groups": [
+        {
+          "id": "category_advanced_settings",
+          "label": "高级设置",
+          "items": [
+            {
+              "key": "video_format",
+              "label": "更改编解码器设置",
+              "desc": "如果您的设备支持较新的编解码器，则可以降低视频带宽要求。如果主机软件或显卡不支持编解码器选择，则可能会忽略编解码器选择。",
+              "type": "select",
+              "value": "auto",
+              "defaultValue": "auto",
+              "presentation": "auto",
+              "options": [
+                {
+                  "value": "auto",
+                  "label": "自动（推荐）"
+                },
+                {
+                  "value": "forceav1",
+                  "label": "首选 AV1（实验性）"
+                },
+                {
+                  "value": "forceh265",
+                  "label": "首选 HEVC"
+                },
+                {
+                  "value": "neverh265",
+                  "label": "首选 H.264"
+                }
+              ]
+            },
+            {
+              "key": "checkbox_unlock_fps",
+              "label": "解锁所有可用帧数",
+              "desc": "以90或120帧串流可能会减少在高端设备上的网络延迟，但会在不支持的设备上造成卡顿或崩溃",
+              "type": "toggle",
+              "value": false,
+              "defaultValue": false
+            },
+            {
+              "key": "checkbox_reduce_refresh_rate",
+              "label": "允许降低刷新率",
+              "desc": "较低的屏幕刷新率可以在增加一些视频延迟的情况下省电",
+              "type": "toggle",
+              "value": false,
+              "defaultValue": false
+            },
+            {
+              "key": "checkbox_full_range",
+              "label": "强制完全动态范围视频 (实验性)",
+              "desc": "如果你的设备无法正确显示全范围视频内容，这会导致明暗区域的细节丢失。",
+              "type": "toggle",
+              "value": false,
+              "defaultValue": false
+            },
+            {
+              "key": "checkbox_prevent_packet_loss",
+              "label": "防止丢包",
+              "desc": "对于不明原因丢包的设备，可以尝试开启此选项。",
+              "type": "toggle",
+              "value": false,
+              "defaultValue": false
+            }
+          ]
+        },
+        {
+          "id": "category_settings_misc",
+          "label": "杂项",
+          "items": [
+            {
+              "key": "list_languages",
+              "label": "语言",
+              "desc": "选择 Artemis 显示的语言",
+              "type": "select",
+              "value": "default",
+              "defaultValue": "default",
+              "presentation": "auto",
+              "options": [
+                {
+                  "value": "default",
+                  "label": "Default"
+                },
+                {
+                  "value": "en",
+                  "label": "English"
+                },
+                {
+                  "value": "it",
+                  "label": "Italiano"
+                },
+                {
+                  "value": "ja",
+                  "label": "日本語"
+                },
+                {
+                  "value": "ru",
+                  "label": "Русский"
+                },
+                {
+                  "value": "nl",
+                  "label": "Nederlands"
+                },
+                {
+                  "value": "zh-CN",
+                  "label": "中文(简体)"
+                },
+                {
+                  "value": "zh-TW",
+                  "label": "中文(繁體)"
+                },
+                {
+                  "value": "ko",
+                  "label": "한국어"
+                },
+                {
+                  "value": "es",
+                  "label": "Español"
+                },
+                {
+                  "value": "fr",
+                  "label": "Français"
+                },
+                {
+                  "value": "de",
+                  "label": "Deutsch"
+                },
+                {
+                  "value": "ro",
+                  "label": "Română"
+                },
+                {
+                  "value": "uk",
+                  "label": "Українська"
+                },
+                {
+                  "value": "nb-NO",
+                  "label": "Norsk bokmål"
+                },
+                {
+                  "value": "vi",
+                  "label": "Tiếng Việt"
+                },
+                {
+                  "value": "hu",
+                  "label": "Magyar"
+                },
+                {
+                  "value": "el",
+                  "label": "Ελληνικά"
+                },
+                {
+                  "value": "pt-BR",
+                  "label": "Português do Brasil"
+                },
+                {
+                  "value": "cs",
+                  "label": "Čeština"
+                },
+                {
+                  "value": "iw",
+                  "label": "עִבְרִית"
+                },
+                {
+                  "value": "sv",
+                  "label": "Svenska"
+                },
+                {
+                  "value": "in",
+                  "label": "Indonesia"
+                }
+              ]
+            },
+            {
+              "key": "import_special_button_file",
+              "label": "导入自定义按键",
+              "desc": "在返回菜单及特殊按键中可用。 注意：导入会覆盖当前配置，请注意备份。",
+              "type": "action",
+              "buttonLabel": "去原生设置导入",
+              "actionId": "openNativeSettings"
+            },
+            {
+              "key": "option_help_custom_keys",
+              "label": "自定义按键说明",
+              "desc": "关于如何自定义特殊按键的介绍",
+              "type": "action",
+              "buttonLabel": "打开链接",
+              "actionId": "openUrl:https://github.com/ClassicOldSong/moonlight-android/wiki/Custom-Special-Keys"
+            },
+            {
+              "key": "pref_debug_info",
+              "label": "调试信息",
+              "desc": "测试手柄震动及其他内容。",
+              "type": "action",
+              "buttonLabel": "查看",
+              "actionId": "openDebugInfo"
+            },
+            {
+              "key": "option_software_release",
+              "label": "软件更新",
+              "desc": "ClassicOldSong 黑月光修改版 - 访问 GitHub Release 以获取更新",
+              "type": "action",
+              "buttonLabel": "打开链接",
+              "actionId": "openUrl:https://github.com/ClassicOldSong/moonlight-android/releases"
+            },
+            {
+              "key": "option_follow_update",
+              "label": "订阅更新",
+              "desc": "使用 Obtainium 订阅 Artemis 的更新",
+              "type": "action",
+              "buttonLabel": "打开链接",
+              "actionId": "openObtainium"
+            }
+          ]
+        },
+        {
+          "id": "maintenance",
+          "label": "维护",
+          "items": [
+            {
+              "key": "action.openNativeSettings",
+              "type": "action",
+              "label": "打开 Artemis 原生设置",
+              "desc": "用于导入/导出按键配置 JSON 或查看显示模式详情",
+              "buttonLabel": "打开",
+              "actionId": "openNativeSettings"
+            },
+            {
+              "key": "action.resetDefaults",
+              "type": "action",
+              "label": "恢复全部默认设置",
+              "desc": "重置所有串流与触控偏好，保留已配对主机",
+              "buttonLabel": "恢复默认",
+              "actionId": "resetDefaults",
+              "danger": true,
+              "confirm": {
+                "title": "恢复全部默认设置？",
+                "message": "将清除所有自定义设置并恢复 Artemis 默认值，不影响已配对主机。",
+                "confirmLabel": "恢复默认",
+                "danger": true
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
