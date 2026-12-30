@@ -8,6 +8,7 @@ import android.content.SharedPreferences;
 import android.content.pm.ActivityInfo;
 import android.graphics.Color;
 import android.net.Uri;
+import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -503,6 +504,7 @@ public class ShellActivity extends AppCompatActivity {
                     cachedApps.remove(uuid);
                 }
                 HostOverridesStore.clearHost(this, uuid);
+                PsWakeStore.removeRegistration(this, uuid);
                 return Boolean.TRUE;
             }
 
@@ -710,6 +712,128 @@ public class ShellActivity extends AppCompatActivity {
 
             case "invokeSettingAction":
                 return invokeSettingAction(params.optString("actionId", "").trim());
+
+            case "psWakeList":
+                return PsWakeStore.listPublicEntries(this);
+
+            case "psWakeSearch": {
+                String host = params.optString("host", "").trim();
+                int timeoutMs = params.optInt("timeoutMs", 1500);
+                boolean ps4 = params.optBoolean("ps4", false);
+                WifiManager.MulticastLock lock = null;
+                try {
+                    if (host.isEmpty() && Build.VERSION.SDK_INT <= Build.VERSION_CODES.TIRAMISU) {
+                        WifiManager wm = (WifiManager) getApplicationContext().getSystemService(WIFI_SERVICE);
+                        if (wm != null) {
+                            lock = wm.createMulticastLock("ps-wake-ddp");
+                            lock.setReferenceCounted(false);
+                            lock.acquire();
+                        }
+                    }
+                } catch (Exception ignored) {
+                }
+                List<PsWakeClient.DdpHost> found;
+                try {
+                    found = PsWakeClient.search(host.isEmpty() ? null : host, Math.max(400, Math.min(timeoutMs, 8000)), ps4);
+                } finally {
+                    if (lock != null) {
+                        try {
+                            lock.release();
+                        } catch (Exception ignored) {
+                        }
+                    }
+                }
+                JSONArray arr = new JSONArray();
+                for (PsWakeClient.DdpHost h : found) {
+                    JSONObject obj = new JSONObject();
+                    obj.put("ip", h.ip != null ? h.ip : "");
+                    obj.put("statusCode", h.statusCode >= 0 ? h.statusCode : JSONObject.NULL);
+                    obj.put("statusReason", h.statusReason != null ? h.statusReason : "");
+                    obj.put("state", h.state != null ? h.state : "unknown");
+                    obj.put("hostId", h.hostId != null ? h.hostId : "");
+                    obj.put("hostName", h.hostName != null ? h.hostName : "");
+                    obj.put("hostType", h.hostType != null ? h.hostType : "");
+                    obj.put("systemVersion", h.systemVersion != null ? h.systemVersion : "");
+                    obj.put("runningAppName", h.runningAppName != null ? h.runningAppName : "");
+                    arr.put(obj);
+                }
+                return arr;
+            }
+
+            case "psWakeRegister": {
+                String hostId = params.optString("hostId", "").trim();
+                String host = params.optString("host", "").trim();
+                String pin = params.optString("pin", "").trim();
+                String accountId = params.optString("accountId", "").trim();
+                boolean isUserId = params.optBoolean("isUserId", false);
+                if (hostId.isEmpty()) {
+                    throw new IllegalArgumentException("缺少主机 ID");
+                }
+                if (isUserId || (!accountId.isEmpty() && accountId.matches("\\d+"))) {
+                    accountId = PsWakeClient.encodePsnAccountIdFromDecimal(accountId);
+                }
+                boolean useBroadcast = host.isEmpty() || "255.255.255.255".equals(host);
+                String target = host.isEmpty() ? "255.255.255.255" : host;
+                PsWakeClient.RegistrationResult reg = PsWakeClient.register(target, pin, accountId, useBroadcast, 8000);
+                PsWakeStore.saveRegistration(this, hostId, reg);
+                JSONObject pub = new JSONObject();
+                pub.put("registered", true);
+                pub.put("host", reg.host != null ? reg.host : "");
+                pub.put("nickname", reg.nickname != null ? reg.nickname : "");
+                pub.put("mac", reg.mac != null ? reg.mac : "");
+                pub.put("registeredAt", reg.registeredAt);
+                return pub;
+            }
+
+            case "psWakeImportKey": {
+                String hostId = params.optString("hostId", "").trim();
+                String host = params.optString("host", "").trim();
+                String keyHex = params.optString("registKeyHex", "").trim();
+                String nickname = params.optString("nickname", "").trim();
+                if (hostId.isEmpty()) {
+                    throw new IllegalArgumentException("缺少主机 ID");
+                }
+                long cred = PsWakeClient.parseRegistKeyToCredential(keyHex);
+                long now = System.currentTimeMillis() / 1000L;
+                PsWakeClient.RegistrationResult reg = new PsWakeClient.RegistrationResult(
+                        host, nickname, keyHex, cred, "", "", "", "", now
+                );
+                PsWakeStore.saveRegistration(this, hostId, reg);
+                JSONObject pub = new JSONObject();
+                pub.put("registered", true);
+                pub.put("host", host);
+                pub.put("nickname", nickname);
+                pub.put("mac", "");
+                pub.put("registeredAt", now);
+                return pub;
+            }
+
+            case "psWakeWakeup": {
+                String hostId = params.optString("hostId", "").trim();
+                String hostOverride = params.optString("host", "").trim();
+                boolean ps4 = params.optBoolean("ps4", false);
+                PsWakeClient.RegistrationResult reg = PsWakeStore.getRegistration(this, hostId);
+                if (reg == null) {
+                    throw new IOException("此主机尚未绑定 PS5 唤醒凭据");
+                }
+                String target = !hostOverride.isEmpty() ? hostOverride : (reg.host != null ? reg.host.trim() : "");
+                if (target.isEmpty()) {
+                    throw new IllegalArgumentException("缺少 PS5 IP 地址");
+                }
+                PsWakeClient.wakeup(target, reg.userCredential, ps4, 3, 200);
+                JSONObject out = new JSONObject();
+                out.put("ok", true);
+                out.put("target", target);
+                return out;
+            }
+
+            case "psWakeRemove": {
+                String hostId = params.optString("hostId", "").trim();
+                PsWakeStore.removeRegistration(this, hostId);
+                JSONObject out = new JSONObject();
+                out.put("ok", true);
+                return out;
+            }
 
             case "openNativeSettings":
                 mainHandler.post(() -> startActivity(new Intent(ShellActivity.this, StreamSettings.class)));
