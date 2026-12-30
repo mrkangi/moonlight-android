@@ -155,6 +155,7 @@ public final class PsWakeStore {
                 try {
                     JSONObject pub = new JSONObject();
                     pub.put("registered", true);
+                    pub.put("canSleep", !obj.optString("rpKeyHex", "").trim().isEmpty());
                     pub.put("host", obj.optString("host", ""));
                     pub.put("nickname", obj.optString("nickname", ""));
                     pub.put("mac", obj.optString("mac", ""));

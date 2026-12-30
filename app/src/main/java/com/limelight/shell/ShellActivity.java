@@ -778,6 +778,7 @@ public class ShellActivity extends AppCompatActivity {
                 PsWakeStore.saveRegistration(this, hostId, reg);
                 JSONObject pub = new JSONObject();
                 pub.put("registered", true);
+                pub.put("canSleep", reg.rpKeyHex != null && !reg.rpKeyHex.trim().isEmpty());
                 pub.put("host", reg.host != null ? reg.host : "");
                 pub.put("nickname", reg.nickname != null ? reg.nickname : "");
                 pub.put("mac", reg.mac != null ? reg.mac : "");
@@ -801,6 +802,7 @@ public class ShellActivity extends AppCompatActivity {
                 PsWakeStore.saveRegistration(this, hostId, reg);
                 JSONObject pub = new JSONObject();
                 pub.put("registered", true);
+                pub.put("canSleep", false);
                 pub.put("host", host);
                 pub.put("nickname", nickname);
                 pub.put("mac", "");
@@ -821,6 +823,26 @@ public class ShellActivity extends AppCompatActivity {
                     throw new IllegalArgumentException("缺少 PS5 IP 地址");
                 }
                 PsWakeClient.wakeup(target, reg.userCredential, ps4, 3, 200);
+                JSONObject out = new JSONObject();
+                out.put("ok", true);
+                out.put("target", target);
+                return out;
+            }
+
+            case "psWakeSleep": {
+                String hostId = params.optString("hostId", "").trim();
+                String hostOverride = params.optString("host", "").trim();
+                int timeoutMs = params.optInt("timeoutMs", 8000);
+                PsWakeClient.RegistrationResult reg = PsWakeStore.getRegistration(this, hostId);
+                if (reg == null) {
+                    throw new IOException("此主机尚未绑定 PS5 唤醒凭据");
+                }
+                String target = !hostOverride.isEmpty() ? hostOverride : (reg.host != null ? reg.host.trim() : "");
+                if (target.isEmpty()) {
+                    throw new IllegalArgumentException("缺少 PS5 IP 地址");
+                }
+                byte[] rpKey = PsWakeClient.parseRpKeyHex(reg.rpKeyHex);
+                PsWakeClient.sleep(target, reg.registKeyPlaintext, rpKey, timeoutMs);
                 JSONObject out = new JSONObject();
                 out.put("ok", true);
                 out.put("target", target);
